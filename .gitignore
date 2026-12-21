@@ -1,0 +1,39 @@
+# Lista branca: só os arquivos do site vão para o GitHub.
+# Fontes LaTeX, scripts, protótipos, CLAUDE.md e fotos ficam só no computador.
+/*
+!/.gitignore
+!/.githooks/
+!/.nojekyll
+!/index.html
+!/404.html
+!/config.json
+!/aulas.json
+!/apoio.json
+!/apostilas/
+!/apoio/
+!/thumbs/
+
+# aulas/: entram só os PDFs avulsos; as subpastas de fotos (DD-MM-AAAA/) nunca
+!/aulas/
+/aulas/*
+!/aulas/*.pdf
+
+# Segurança extra (vale mesmo dentro das pastas liberadas)
+inbox/
+tmp/
+*.aux
+*.log
+*.out
+*.toc
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+.DS_Store
+Thumbs.db
+*.heic
+*.heif
+*.jpg
+*.jpeg
+*.JPG
+*.JPEG
+*.HEIC

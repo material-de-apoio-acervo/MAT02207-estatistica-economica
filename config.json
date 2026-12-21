@@ -1,0 +1,15 @@
+{
+  "codigo": "MAT02207",
+  "nome": "Estatística Econômica",
+  "semestre": "2027/1",
+  "turma": "Segunda e quarta, 7:30 às 9:10",
+  "horario_curto": "SEG E QUA 7:30–9:10",
+  "cor_destaque": "#35d3a6",
+  "cor_destaque_escura": "#0b6b53",
+  "areas": [
+    { "n": 1, "prova": "P1", "data_prova": null },
+    { "n": 2, "prova": "P2", "data_prova": null }
+  ],
+  "inicio_area_2": null,
+  "goatcounter": null
+}

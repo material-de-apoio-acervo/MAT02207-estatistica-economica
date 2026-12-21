@@ -1,0 +1,11 @@
+#!/bin/sh
+# Bloqueia qualquer imagem fora de thumbs/ e qualquer arquivo dentro de subpastas de aulas/ (fotos).
+bad=$(git diff --cached --name-only --diff-filter=A | grep -Ei '\.(jpe?g|heic|heif|png|webp|gif|bmp|tiff?)$' | grep -v '^thumbs/')
+fotos=$(git diff --cached --name-only --diff-filter=A | grep -E '^aulas/[^/]+/')
+if [ -n "$bad$fotos" ]; then
+  echo "Bloqueado: imagem ou foto no commit:"
+  [ -n "$bad" ] && echo "$bad"
+  [ -n "$fotos" ] && echo "$fotos"
+  exit 1
+fi
+exit 0
