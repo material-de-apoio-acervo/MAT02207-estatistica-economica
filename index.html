@@ -272,7 +272,8 @@ function buildApostila(){var a=document.getElementById('apx');a.textContent='';
   if(has)pdfBtns(i,'apostilas/apostila-area-'+ar.n+'.pdf',CFG.code+'-apostila-area-'+ar.n+'.pdf');else i.appendChild(el('div','sub','Em breve.'));
   card.appendChild(i);wrap.appendChild(card)});
  a.appendChild(wrap);
- var f=el('div','full');f.dataset.sc='up';var t=el('div');t.appendChild(el('div','at','Apostila completa'));t.appendChild(el('div','sub',VIS.length>1?'As duas áreas em um só PDF, com sumário.':'Todas as aulas em um só PDF, com sumário.'));f.appendChild(t);
+ if(!L.some(function(x){return x.a===2}))return;
+ var f=el('div','full');f.dataset.sc='up';var t=el('div');t.appendChild(el('div','at','Apostila completa'));t.appendChild(el('div','sub','As duas áreas em um só PDF, com sumário.'));f.appendChild(t);
  var rb=el('div');pdfBtns(rb,'apostilas/apostila-completa.pdf',CFG.code+'-apostila-completa.pdf');f.appendChild(rb);a.appendChild(f)}
 var OLD=false;
 function buildAulas(){var box=document.getElementById('aulas-list');box.textContent='';
