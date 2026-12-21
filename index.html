@@ -167,6 +167,7 @@ a.btn{display:inline-block;text-align:center}
 .gbtn{display:inline-flex;align-items:center;justify-content:center;gap:10px;height:40px;padding:0 12px;background:#fff;border:1px solid #747775;border-radius:4px;color:#1f1f1f;font-family:Roboto,Arial,sans-serif;font-weight:500;font-size:14px;letter-spacing:.25px;cursor:pointer;transition:background-color .2s,box-shadow .2s}
 .gbtn:hover{background:#f8f8f8;box-shadow:0 1px 3px rgba(0,0,0,.3)}
 .gbtn:focus-visible{outline:2px solid #4285f4;outline-offset:2px}
+.who b.nome,.ans b.nome{color:var(--accent)}
 </style>
 </head>
 <body>
@@ -415,32 +416,55 @@ function drawNew(){const n=$('newq');n.textContent='';if(stage!=='in')return;
   b.disabled=true;try{await addDoc(collection(db,'mensagens'),{disc:DISC,autorUid:user.uid,autorNome:perfil.nome,texto:v,pai:null,criadoEm:serverTimestamp(),removida:false});t.value='';e.textContent=''}catch(x){falha(x,e)}b.disabled=false});
  t.oninput=()=>{e.textContent=''};n.appendChild(b)}
 
-function denunciar(c,m){const box=el('div');box.style.marginTop='10px';
- const ta=el('textarea');ta.maxLength=300;ta.placeholder='Motivo da denúncia (só o administrador vê)';ta.setAttribute('aria-label','Motivo da denúncia');box.appendChild(ta);
+// Rascunhos abertos (resposta "r:<id>", denúncia "d:<id>") sobrevivem às atualizações em tempo real do fórum.
+const rasc={},denOk=new Set();
+function caixa(c,k,cfg){const box=el('div');box.style.marginTop='10px';
+ const ta=el('textarea');ta.maxLength=cfg.max;ta.placeholder=cfg.ph;ta.setAttribute('aria-label',cfg.label);ta.dataset.k=k;ta.value=rasc[k]||'';box.appendChild(ta);
  const e=el('div','err');e.setAttribute('role','alert');box.appendChild(e);
- const row=el('div');row.style.cssText='display:flex;gap:8px';
- const s=btn('btn pri sm','Enviar denúncia',async()=>{const v=ta.value.trim();if(v.length<3){e.textContent='Diga o motivo em poucas palavras.';return}
-  s.disabled=true;try{await addDoc(collection(db,'denuncias'),{msg:m.id,disc:DISC,porUid:user.uid,porNome:perfil.nome,motivo:v,criadoEm:serverTimestamp(),resolvida:false});box.textContent='';box.appendChild(el('div','sub','Denúncia enviada ao administrador. Obrigado.'))}catch(x){s.disabled=false;falha(x,e)}});
- row.appendChild(s);row.appendChild(btn('btn sm','Cancelar',()=>box.remove()));box.appendChild(row);c.appendChild(box);ta.focus()}
+ const br=el('div');br.style.cssText='display:flex;gap:8px';
+ const sb=btn('btn pri sm',cfg.envia,async()=>{const v=ta.value.trim();if(v.length<cfg.min){e.textContent=cfg.minMsg;return}
+  sb.disabled=true;const guardado=ta.value;delete rasc[k];
+  try{await cfg.acao(v);if(box.isConnected){box.remove();cfg.fechar(true)}}
+  catch(x){rasc[k]=guardado;if(box.isConnected){sb.disabled=false;falha(x,e)}else{console.error(x);drawQs();alert('Não foi possível enviar. Seu texto foi mantido; tente de novo.')}}});
+ br.appendChild(sb);br.appendChild(btn('btn sm','Cancelar',()=>{delete rasc[k];box.remove();cfg.fechar(false)}));box.appendChild(br);
+ ta.oninput=()=>{rasc[k]=ta.value;e.textContent=''};c.appendChild(box);return ta}
 
-function acoes(c,m,podeResponder){if(stage!=='in'||m.removida)return;const row=el('div');row.style.cssText='display:flex;gap:8px;margin-top:10px;flex-wrap:wrap';let tem=false;
- if(podeResponder){tem=true;const rb=btn('btn sm','Responder',()=>{row.style.display='none';const ta=el('textarea');ta.maxLength=2000;ta.setAttribute('aria-label','Sua resposta');ta.style.marginTop='10px';
-   const e=el('div','err');e.setAttribute('role','alert');
-   const sb=btn('btn pri sm','Enviar resposta',async()=>{const v=ta.value.trim();if(v.length<2){e.textContent='Escreva sua resposta antes de enviar.';return}
-    sb.disabled=true;try{await addDoc(collection(db,'mensagens'),{disc:DISC,autorUid:user.uid,autorNome:perfil.nome,texto:v,pai:m.id,criadoEm:serverTimestamp(),removida:false})}catch(x){sb.disabled=false;falha(x,e)}});
-   ta.oninput=()=>{e.textContent=''};c.appendChild(ta);c.appendChild(e);c.appendChild(sb);ta.focus()});row.appendChild(rb)}
- if(m.autorUid!==user.uid){tem=true;row.appendChild(btn('btn sm','Denunciar',()=>{row.style.display='none';denunciar(c,m)}))}
- if(tem)c.appendChild(row)}
+function acoes(c,m,podeResponder){if(stage!=='in'||m.removida)return;
+ const row=el('div');row.style.cssText='display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;align-items:center';let tem=false;
+ const kr='r:'+m.id,kd='d:'+m.id,mostrar=()=>{row.style.display='flex'};
+ function abrirR(foco){row.style.display='none';if(rasc[kr]===undefined)rasc[kr]='';
+  const ta=caixa(c,kr,{max:2000,ph:'Escreva sua resposta',label:'Sua resposta',envia:'Enviar resposta',min:2,minMsg:'Escreva sua resposta antes de enviar.',
+   acao:v=>addDoc(collection(db,'mensagens'),{disc:DISC,autorUid:user.uid,autorNome:perfil.nome,texto:v,pai:m.id,criadoEm:serverTimestamp(),removida:false}),fechar:mostrar});
+  if(foco)ta.focus()}
+ function abrirD(foco){row.style.display='none';if(rasc[kd]===undefined)rasc[kd]='';
+  const ta=caixa(c,kd,{max:300,ph:'Motivo da denúncia (só o administrador vê)',label:'Motivo da denúncia',envia:'Enviar denúncia',min:3,minMsg:'Diga o motivo em poucas palavras.',
+   acao:async v=>{await addDoc(collection(db,'denuncias'),{msg:m.id,disc:DISC,porUid:user.uid,porNome:perfil.nome,motivo:v,criadoEm:serverTimestamp(),resolvida:false});denOk.add(m.id)},
+   fechar:ok=>{if(ok)drawQs();else mostrar()}});
+  if(foco)ta.focus()}
+ if(podeResponder){tem=true;row.appendChild(btn('btn sm','Responder',()=>abrirR(true)))}
+ if(m.autorUid!==user.uid){tem=true;
+  if(denOk.has(m.id))row.appendChild(el('span','sub','Denúncia enviada ao administrador. Obrigado.'));
+  else row.appendChild(btn('btn sm','Denunciar',()=>abrirD(true)))}
+ if(!tem)return;c.appendChild(row);
+ if(rasc[kr]!==undefined)abrirR(false);else if(rasc[kd]!==undefined)abrirD(false)}
 
 function texto(m){return m.removida?'[mensagem removida pelo administrador]':m.texto}
-function drawQs(){const box=$('qs');box.textContent='';
+// Redesenha preservando foco, cursor e posição: o campo em edição fica no mesmo lugar da tela.
+function drawQs(){const at=document.activeElement,k=at&&at.dataset&&at.closest&&at.closest('#qs')?at.dataset.k:null;
+ const s0=k?at.selectionStart:0,s1=k?at.selectionEnd:0,y0=k?at.getBoundingClientRect().top:0,fs=$('forum'),st=fs.scrollTop;
+ desenharQs();fs.scrollTop=st;
+ if(k){const n=document.querySelector('#qs textarea[data-k="'+k+'"]');
+  if(n){const d=n.getBoundingClientRect().top-y0;
+   if(d){const cs=getComputedStyle(fs);if(cs.position==='sticky'){if(fs.scrollHeight>fs.clientHeight)fs.scrollTop+=d}else window.scrollBy(0,d)}
+   n.focus({preventScroll:true});try{n.setSelectionRange(s0,s1)}catch(_){}}}}
+function desenharQs(){const box=$('qs');box.textContent='';
  if(stage==='erro'){box.appendChild(emptyChart('Fórum indisponível','Tente recarregar a página mais tarde.'));observe();return}
  const qs=msgs.filter(m=>!m.pai),rs={};msgs.filter(m=>m.pai).forEach(r=>{(rs[r.pai]=rs[r.pai]||[]).push(r)});
  if(!qs.length){const e=emptyChart('Nenhuma dúvida ainda','Seja o primeiro a perguntar.');e.style.marginTop='16px';box.appendChild(e);observe();return}
- qs.forEach(q=>{const c=el('div','q');const w=el('div','who');w.appendChild(ident(q.autorNome));w.appendChild(el('b','',q.autorNome));const tq=el('span','tag',when(q.criadoEm));tq.style.marginLeft='auto';w.appendChild(tq);c.appendChild(w);
+ qs.forEach(q=>{const c=el('div','q');const w=el('div','who');w.appendChild(ident(q.autorNome));w.appendChild(el('b','nome',q.autorNome));const tq=el('span','tag',when(q.criadoEm));tq.style.marginLeft='auto';w.appendChild(tq);c.appendChild(w);
   const tx=el('div','',texto(q));tx.style.whiteSpace='pre-wrap';if(q.removida)tx.className='sub';c.appendChild(tx);
   const lr=(rs[q.id]||[]).slice().reverse();
-  lr.forEach(r=>{const a=el('div','ans');a.appendChild(el('b','',r.autorNome+' respondeu'));a.appendChild(el('span','tag',' · '+when(r.criadoEm)));const t=el('div','',texto(r));t.style.whiteSpace='pre-wrap';a.appendChild(t);acoes(a,r,false);c.appendChild(a)});
+  lr.forEach(r=>{const a=el('div','ans');const nb=el('b','nome',r.autorNome);a.appendChild(nb);a.appendChild(el('span','tag',' respondeu'));a.appendChild(el('span','tag',' · '+when(r.criadoEm)));const t=el('div','',texto(r));t.style.whiteSpace='pre-wrap';a.appendChild(t);acoes(a,r,false);c.appendChild(a)});
   if(!lr.length){const z=el('div','sub','Sem resposta ainda.');z.style.marginTop='6px';c.appendChild(z)}
   acoes(c,q,!q.removida);box.appendChild(c)})}
 
