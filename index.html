@@ -416,8 +416,8 @@ function drawNew(){const n=$('newq');n.textContent='';if(stage!=='in')return;
   b.disabled=true;try{await addDoc(collection(db,'mensagens'),{disc:DISC,autorUid:user.uid,autorNome:perfil.nome,texto:v,pai:null,criadoEm:serverTimestamp(),removida:false});t.value='';e.textContent=''}catch(x){falha(x,e)}b.disabled=false});
  t.oninput=()=>{e.textContent=''};n.appendChild(b)}
 
-// Rascunhos abertos (resposta "r:<id>", denúncia "d:<id>") sobrevivem às atualizações em tempo real do fórum.
-const rasc={},denOk=new Set();
+// Rascunhos de resposta abertos ("r:<id>") sobrevivem às atualizações em tempo real do fórum.
+const rasc={};
 function caixa(c,k,cfg){const box=el('div');box.style.marginTop='10px';
  const ta=el('textarea');ta.maxLength=cfg.max;ta.placeholder=cfg.ph;ta.setAttribute('aria-label',cfg.label);ta.dataset.k=k;ta.value=rasc[k]||'';box.appendChild(ta);
  const e=el('div','err');e.setAttribute('role','alert');box.appendChild(e);
@@ -429,25 +429,15 @@ function caixa(c,k,cfg){const box=el('div');box.style.marginTop='10px';
  br.appendChild(sb);br.appendChild(btn('btn sm','Cancelar',()=>{delete rasc[k];box.remove();cfg.fechar(false)}));box.appendChild(br);
  ta.oninput=()=>{rasc[k]=ta.value;e.textContent=''};c.appendChild(box);return ta}
 
-function acoes(c,m,podeResponder){if(stage!=='in'||m.removida)return;
- const row=el('div');row.style.cssText='display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;align-items:center';let tem=false;
- const kr='r:'+m.id,kd='d:'+m.id,mostrar=()=>{row.style.display='flex'};
+function acoes(c,m,podeResponder){if(stage!=='in'||m.removida||!podeResponder)return;
+ const row=el('div');row.style.cssText='display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;align-items:center';
+ const kr='r:'+m.id,mostrar=()=>{row.style.display='flex'};
  function abrirR(foco){row.style.display='none';if(rasc[kr]===undefined)rasc[kr]='';
   const ta=caixa(c,kr,{max:2000,ph:'Escreva sua resposta',label:'Sua resposta',envia:'Enviar resposta',min:2,minMsg:'Escreva sua resposta antes de enviar.',
    acao:v=>addDoc(collection(db,'mensagens'),{disc:DISC,autorUid:user.uid,autorNome:perfil.nome,texto:v,pai:m.id,criadoEm:serverTimestamp(),removida:false}),fechar:mostrar});
   if(foco)ta.focus()}
- function abrirD(foco){row.style.display='none';if(rasc[kd]===undefined)rasc[kd]='';
-  const ta=caixa(c,kd,{max:300,ph:'Motivo da denúncia (só o administrador vê)',label:'Motivo da denúncia',envia:'Enviar denúncia',min:3,minMsg:'Diga o motivo em poucas palavras.',
-   acao:async v=>{await addDoc(collection(db,'denuncias'),{msg:m.id,disc:DISC,porUid:user.uid,porNome:perfil.nome,motivo:v,criadoEm:serverTimestamp(),resolvida:false});denOk.add(m.id)},
-   fechar:ok=>{if(ok)drawQs();else mostrar()}});
-  if(foco)ta.focus()}
- if(podeResponder){tem=true;row.appendChild(btn('btn sm','Responder',()=>abrirR(true)))}
- if(m.autorUid!==user.uid){tem=true;
-  if(denOk.has(m.id))row.appendChild(el('span','sub','Denúncia enviada ao administrador. Obrigado.'));
-  else row.appendChild(btn('btn sm','Denunciar',()=>abrirD(true)))}
- if(!tem)return;c.appendChild(row);
- if(rasc[kr]!==undefined)abrirR(false);else if(rasc[kd]!==undefined)abrirD(false)}
-
+ row.appendChild(btn('btn sm','Responder',()=>abrirR(true)));c.appendChild(row);
+ if(rasc[kr]!==undefined)abrirR(false)}
 function texto(m){return m.removida?'[mensagem removida pelo administrador]':m.texto}
 // Redesenha preservando foco, cursor e posição: o campo em edição fica no mesmo lugar da tela.
 function drawQs(){const at=document.activeElement,k=at&&at.dataset&&at.closest&&at.closest('#qs')?at.dataset.k:null;
@@ -464,7 +454,7 @@ function desenharQs(){const box=$('qs');box.textContent='';
  qs.forEach(q=>{const c=el('div','q');const w=el('div','who');w.appendChild(ident(q.autorNome));w.appendChild(el('b','nome',q.autorNome));const tq=el('span','tag',when(q.criadoEm));tq.style.marginLeft='auto';w.appendChild(tq);c.appendChild(w);
   const tx=el('div','',texto(q));tx.style.whiteSpace='pre-wrap';if(q.removida)tx.className='sub';c.appendChild(tx);
   const lr=(rs[q.id]||[]).slice().reverse();
-  lr.forEach(r=>{const a=el('div','ans');const nb=el('b','nome',r.autorNome);a.appendChild(nb);a.appendChild(el('span','tag',' respondeu'));a.appendChild(el('span','tag',' · '+when(r.criadoEm)));const t=el('div','',texto(r));t.style.whiteSpace='pre-wrap';a.appendChild(t);acoes(a,r,false);c.appendChild(a)});
+  lr.forEach(r=>{const a=el('div','ans');const nb=el('b','nome',r.autorNome);a.appendChild(nb);a.appendChild(el('span','tag',' respondeu'));a.appendChild(el('span','tag',' · '+when(r.criadoEm)));const t=el('div','',texto(r));t.style.whiteSpace='pre-wrap';a.appendChild(t);c.appendChild(a)});
   if(!lr.length){const z=el('div','sub','Sem resposta ainda.');z.style.marginTop='6px';c.appendChild(z)}
   acoes(c,q,!q.removida);box.appendChild(c)})}
 
@@ -472,7 +462,8 @@ function drawContact(){const b=$('ct');b.textContent='';
  b.appendChild(el('div','sub','Conte o que você acha da disciplina: sugestões, elogios, problemas ou dúvidas sobre o site. Só o administrador lê.'));
  if(stage!=='in'&&stage!=='bloq'){const z=el('div','sub',stage==='nick'?'Termine o cadastro no fórum para enviar uma mensagem.':'Faça login no fórum para enviar uma mensagem.');z.style.marginTop='14px';b.appendChild(z);return}
  const sl=el('label','','Assunto');sl.setAttribute('for','ct-s');b.appendChild(sl);
- const se=el('select');se.id='ct-s';['Sugestão','Elogio','Problema','Outro'].forEach(o=>se.appendChild(el('option','',o)));b.appendChild(se);
+ const se=el('select');se.id='ct-s';[['Sugestão','Sugestão'],['Elogio','Elogio'],['Problema','Problema'],['Denúncia','Denunciar uma mensagem do fórum'],['Outro','Outro']].forEach(o=>{const op=el('option','',o[1]);op.value=o[0];se.appendChild(op)});b.appendChild(se);
+ const av=el('div','sub','Cole a mensagem que quer denunciar e informe o usuário que a escreveu, a data e hora e o motivo.');av.style.cssText='margin-top:8px;color:var(--accent);display:none';b.appendChild(av);
  const tl=el('label','','Sua mensagem');tl.setAttribute('for','ct-t');b.appendChild(tl);
  const ta=el('textarea');ta.id='ct-t';ta.maxLength=3000;ta.placeholder='Escreva aqui';b.appendChild(ta);
  const e=el('div','err');e.setAttribute('role','alert');b.appendChild(e);
@@ -480,6 +471,7 @@ function drawContact(){const b=$('ct');b.textContent='';
   bt.disabled=true;try{await addDoc(collection(db,'contato'),{disc:DISC,uid:user.uid,nome:perfil.nome,assunto:se.value,texto:v,criadoEm:serverTimestamp(),lida:false});
    b.textContent='';const ok=el('div','me');ok.appendChild(el('span','','Mensagem enviada ao administrador. Obrigado!'));ok.appendChild(btn('btn sm','Enviar outra',drawContact));b.appendChild(ok)}
   catch(x){bt.disabled=false;falha(x,e)}});
+ se.onchange=()=>{const dn=se.value==='Denúncia';av.style.display=dn?'block':'none';ta.placeholder=dn?'Mensagem denunciada, usuário, data e hora, e o motivo':'Escreva aqui';e.textContent=''};
  ta.oninput=()=>{e.textContent=''};b.appendChild(bt)}
 
 function drawAll(){drawAuth();drawContact();drawQs();observe()}
