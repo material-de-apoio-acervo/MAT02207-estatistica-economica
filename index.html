@@ -63,6 +63,8 @@ h1{font-size:clamp(34px,6vw,64px);line-height:1.04;letter-spacing:-.03em;font-we
 .sh{display:flex;align-items:baseline;gap:14px;margin-bottom:20px}
 .sh h2{margin:0;font-size:24px;letter-spacing:-.02em;font-weight:600}
 .sh .r{margin-left:auto}
+.secsub{margin:-12px 0 20px;max-width:560px}
+.acnt{margin-bottom:12px}
 .btn{font:inherit;font-size:14px;font-weight:500;border-radius:6px;padding:9px 16px;cursor:pointer;border:1px solid var(--line2);background:transparent;color:var(--text)}
 .btn:hover{border-color:var(--text)}
 .btn.pri{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
@@ -189,10 +191,12 @@ a.btn{display:inline-block;text-align:center}
     <div>
       <section class="sec" id="apostila" aria-labelledby="h-ap">
         <div class="sh rv"><h2 id="h-ap">Apostilas</h2></div>
+        <p class="sub secsub rv">Todas as aulas reunidas em um PDF, com sumário. Atualizada a cada aula nova.</p>
         <div class="rv" style="--d:.1s" id="apx"></div>
       </section>
       <section class="sec" id="aulas" aria-labelledby="h-au">
         <div class="sh rv"><h2 id="h-au">Aulas</h2></div>
+        <p class="sub secsub rv">Cada aula em um PDF separado, para abrir só a que você precisa.</p>
         <div id="aulas-list"></div>
       </section>
       <section class="sec" id="apoio" aria-labelledby="h-ap2">
@@ -268,7 +272,8 @@ function buildApostila(){var a=document.getElementById('apx');a.textContent='';
  VIS.forEach(function(ar){var has=L.some(function(x){return x.a===ar.n});
   var card=el('div','acard');card.dataset.sc=ar.n===1?'l':'r';var c=el('div','cover s');c.appendChild(el('div','bar'));var top=el('div');top.appendChild(el('div','mono','APOSTILA'));top.appendChild(el('div','ct','Área '+ar.n));c.appendChild(top);
   c.appendChild(miniChart(128,40,CFG.seed+ar.n));c.appendChild(el('div'));card.appendChild(c);
-  var i=el('div','ainfo');
+  var i=el('div','ainfo');var da=L.filter(function(x){return x.a===ar.n});
+  if(da.length)i.appendChild(el('div','sub acnt',da.length+(da.length===1?' aula':' aulas')+' · até '+ddmm(da[da.length-1].data)));
   if(has)pdfBtns(i,'apostilas/apostila-area-'+ar.n+'.pdf',CFG.code+'-apostila-area-'+ar.n+'.pdf');else i.appendChild(el('div','sub','Em breve.'));
   card.appendChild(i);wrap.appendChild(card)});
  a.appendChild(wrap);
