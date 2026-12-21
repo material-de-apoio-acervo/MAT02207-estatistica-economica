@@ -247,10 +247,7 @@ function thumb(k){var s=sv('svg',{viewBox:'0 0 64 86'});s.appendChild(sv('rect',
  s.appendChild(sv('line',{x1:8,y1:66,x2:8,y2:80,stroke:'#2a2f3a','stroke-width':.8}));s.appendChild(sv('line',{x1:8,y1:80,x2:58,y2:80,stroke:'#2a2f3a','stroke-width':.8}));
  var p=[];for(var j=0;j<=20;j++){var x=8+j*2.5,t=j/20,y=80-(6+8*(k%2?Math.sin(t*3+k):t*1.4+0.1*Math.sin(t*9+k)))-2;p.push(x.toFixed(1)+','+y.toFixed(1))}
  s.appendChild(sv('polyline',{points:p.join(' '),fill:'none',stroke:CFG.acc,'stroke-width':1.4}));return s}
-function emptyChart(title,txt){var d=el('div','empty rv');var s=sv('svg',{viewBox:'0 0 220 90','aria-hidden':'true'});
- s.appendChild(sv('line',{x1:14,y1:8,x2:14,y2:76,stroke:'#2f3745','stroke-width':1.5}));s.appendChild(sv('line',{x1:14,y1:76,x2:210,y2:76,stroke:'#2f3745','stroke-width':1.5}));
- s.appendChild(sv('line',{x1:14,y1:66,x2:210,y2:28,stroke:CFG.acc,'stroke-opacity':.6,'stroke-width':1.6,'stroke-dasharray':'4 5'}));d.appendChild(s);
- d.appendChild(el('b','',title));d.appendChild(el('span','',txt));return d}
+function emptyChart(title,txt){var d=el('div','empty rv');d.appendChild(el('b','',title));if(txt)d.appendChild(el('span','',txt));return d}
 function ddmm(iso){if(!iso)return null;var p=iso.split('-');return p[2]+'/'+p[1]}
 function link(cls,txt,href,nome){var a=el('a',cls,txt);a.href=href;if(nome){a.setAttribute('download',nome)}else{a.target='_blank';a.rel='noopener'}return a}
 function pdfBtns(parent,href,nome){var r=el('div');r.style.cssText='display:flex;gap:8px;flex-wrap:wrap';
@@ -276,7 +273,7 @@ function buildApostila(){var a=document.getElementById('apx');a.textContent='';
  var rb=el('div');pdfBtns(rb,'apostilas/apostila-completa.pdf',CFG.code+'-apostila-completa.pdf');f.appendChild(rb);a.appendChild(f)}
 var OLD=false;
 function buildAulas(){var box=document.getElementById('aulas-list');box.textContent='';
- if(!L.length){box.appendChild(emptyChart('Aguardando a primeira aula','Em breve.'));return}
+ if(!L.length){box.appendChild(emptyChart('Nenhuma aula postada',''));return}
  var first=Math.max(0,L.length-3);
  function row(i,k){var a=L[i];var r=el('div','aula');r.dataset.sc='row';r.id='au-'+a.data;r.style.setProperty('--d',(k*0.1)+'s');
   var th=el('div','th');
@@ -290,7 +287,7 @@ function buildAulas(){var box=document.getElementById('aulas-list');box.textCont
   var tg=el('button','btn sm',OLD?'Ocultar aulas antigas':'Ver aulas antigas ('+first+')');tg.type='button';tg.id='old-toggle';tg.setAttribute('aria-expanded',OLD?'true':'false');tg.style.marginTop='14px';
   tg.onclick=function(){OLD=!OLD;buildAulas();observe();var n=document.getElementById('old-toggle');n.focus({preventScroll:true});n.scrollIntoView({block:'nearest'})};box.appendChild(tg)}}
 function buildApoio(){var box=document.getElementById('apoio-list');box.textContent='';
- if(!AP.length){box.appendChild(emptyChart('Em breve','Listas e provas aparecem aqui.'));return}
+ if(!AP.length){box.appendChild(emptyChart('Em breve','Listas e provas antigas aparecem aqui.'));return}
  [['LISTAS DE EXERCÍCIOS','lista','Lista'],['PROVAS ANTIGAS','prova','Prova']].forEach(function(g){
   var itens=AP.filter(function(x){return x.tipo===g[1]});if(!itens.length)return;
   var d=el('div','grp');d.appendChild(el('span','mono',g[0]));
