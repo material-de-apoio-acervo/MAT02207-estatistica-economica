@@ -264,15 +264,15 @@ function buildHero(){
 function buildApostila(){var a=document.getElementById('apx');a.textContent='';
  if(!L.length){a.appendChild(el('div','sub','Em breve.'));return}
  var wrap=el('div','areas');
- AREAS.forEach(function(ar){var has=L.some(function(x){return x.a===ar.n});
+ var VIS=AREAS.filter(function(ar){return ar.n===1||(ar.n===2&&CFG.ini2)});
+ VIS.forEach(function(ar){var has=L.some(function(x){return x.a===ar.n});
   var card=el('div','acard');card.dataset.sc=ar.n===1?'l':'r';var c=el('div','cover s');c.appendChild(el('div','bar'));var top=el('div');top.appendChild(el('div','mono','APOSTILA'));top.appendChild(el('div','ct','Área '+ar.n));c.appendChild(top);
-  c.appendChild(miniChart(128,40,CFG.seed+ar.n));c.appendChild(el('div','mono',CFG.code));card.appendChild(c);
-  var i=el('div','ainfo');i.appendChild(el('div','at','Área '+ar.n));i.appendChild(el('div','sub','Até a '+ar.prova+' · '+(ddmm(ar.data_prova)||'data a definir')));
-  var sp=el('div');sp.style.height='14px';i.appendChild(sp);
+  c.appendChild(miniChart(128,40,CFG.seed+ar.n));c.appendChild(el('div'));card.appendChild(c);
+  var i=el('div','ainfo');
   if(has)pdfBtns(i,'apostilas/apostila-area-'+ar.n+'.pdf',CFG.code+'-apostila-area-'+ar.n+'.pdf');else i.appendChild(el('div','sub','Em breve.'));
   card.appendChild(i);wrap.appendChild(card)});
  a.appendChild(wrap);
- var f=el('div','full');f.dataset.sc='up';var t=el('div');t.appendChild(el('div','at','Apostila completa'));t.appendChild(el('div','sub','As duas áreas em um só PDF, com sumário.'));f.appendChild(t);
+ var f=el('div','full');f.dataset.sc='up';var t=el('div');t.appendChild(el('div','at','Apostila completa'));t.appendChild(el('div','sub',VIS.length>1?'As duas áreas em um só PDF, com sumário.':'Todas as aulas em um só PDF, com sumário.'));f.appendChild(t);
  var rb=el('div');pdfBtns(rb,'apostilas/apostila-completa.pdf',CFG.code+'-apostila-completa.pdf');f.appendChild(rb);a.appendChild(f)}
 var OLD=false;
 function buildAulas(){var box=document.getElementById('aulas-list');box.textContent='';
@@ -344,7 +344,7 @@ document.getElementById('tm-x').onclick=function(){document.getElementById('tm')
  function req(){if(!raf)raf=requestAnimationFrame(upd)}
  addEventListener('scroll',req,{passive:true});addEventListener('resize',req)})();
 Promise.all([getJSON('config.json',null),getJSON('aulas.json',[]),getJSON('apoio.json',[])]).then(function(r){
- var c=r[0]||{};CFG.code=c.codigo||'';CFG.title=c.nome||'';CFG.sem=c.semestre||'';CFG.hora=c.horario_curto||'';CFG.aviso=c.aviso||'';
+ var c=r[0]||{};CFG.code=c.codigo||'';CFG.title=c.nome||'';CFG.sem=c.semestre||'';CFG.hora=c.horario_curto||'';CFG.aviso=c.aviso||'';CFG.ini2=c.inicio_area_2||null;
  if(c.cor_destaque)CFG.acc=c.cor_destaque;CFG.seed={MAT02207:11,MAT01356:7}[CFG.code]||5;
  AREAS=c.areas||[{n:1,prova:'P1',data_prova:null},{n:2,prova:'P2',data_prova:null}];
  L=(r[1]||[]).slice().sort(function(a,b){return a.data<b.data?-1:1});AP=r[2]||[];
