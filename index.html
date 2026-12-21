@@ -5,7 +5,22 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
 <title>Estatística Econômica - MAT02207</title>
+<meta name="description" content="Apostilas, aulas transcritas e material de apoio · 2027/1 · IME-UFRGS. Material não oficial, feito por alunos.">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://material-de-apoio-acervo.github.io/MAT02207-estatistica-economica/">
+<meta property="og:title" content="Estatística Econômica · MAT02207">
+<meta property="og:description" content="Apostilas, aulas transcritas e material de apoio · 2027/1 · IME-UFRGS. Material não oficial, feito por alunos.">
+<meta property="og:image" content="https://material-de-apoio-acervo.github.io/MAT02207-estatistica-economica/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="pt_BR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0a0c0f">
 <script>document.documentElement.className='js'</script>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@500&display=swap">
 <style>
 :root{
   --bg:#0a0c0f;--surface:color-mix(in srgb,#fff 4%,var(--bg));--line:color-mix(in srgb,#fff 11%,var(--bg));--line2:color-mix(in srgb,#fff 18%,var(--bg));
@@ -149,6 +164,9 @@ dialog p b{color:var(--text);font-weight:500}
 .dates b.tbd{font-size:16px;color:var(--muted)}
 a.btn{display:inline-block;text-align:center}
 .aula .t{font-size:14px;color:var(--muted);margin-top:2px}
+.gbtn{display:inline-flex;align-items:center;justify-content:center;gap:10px;height:40px;padding:0 12px;background:#fff;border:1px solid #747775;border-radius:4px;color:#1f1f1f;font-family:Roboto,Arial,sans-serif;font-weight:500;font-size:14px;letter-spacing:.25px;cursor:pointer;transition:background-color .2s,box-shadow .2s}
+.gbtn:hover{background:#f8f8f8;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.gbtn:focus-visible{outline:2px solid #4285f4;outline-offset:2px}
 </style>
 </head>
 <body>
@@ -201,7 +219,7 @@ a.btn{display:inline-block;text-align:center}
 <dialog id="tm" aria-labelledby="tm-h">
   <h2 id="tm-h">Termos de uso do fórum</h2>
   <p><b>Respeito.</b> Mantenha o respeito e a cordialidade com todos. Mensagens ofensivas ou desrespeitosas podem ser apagadas e a conta pode ser bloqueada.</p>
-  <p><b>Privacidade.</b> Só o administrador vê o seu e-mail, para moderação. Para os outros visitantes aparecem apenas o seu nome de usuário e as suas mensagens.</p>
+  <p><b>Privacidade.</b> Não é preciso fazer login para baixar os materiais. O login com Google só é necessário para participar do fórum e do Fale conosco. Só o administrador vê o seu e-mail, para moderação. Para os outros visitantes aparecem apenas o seu nome de usuário e as suas mensagens.</p>
   <p><b>Sobre o site.</b> Material feito por alunos, sem ligação oficial com a universidade ou com o professor.</p>
   <p><b>Aceite.</b> Ao criar seu nome de usuário você precisa marcar que leu e aceita estes termos. A data do aceite fica registrada.</p>
   <p><b>Remoção.</b> Para pedir a remoção de uma mensagem ou da sua conta, use a seção Fale conosco deste site.</p>
@@ -285,9 +303,8 @@ function buildApoio(){var box=document.getElementById('apoio-list');box.textCont
 function buildEmBreve(){
  var c=document.getElementById('ct');c.textContent='';
  c.appendChild(el('div','sub','Conte o que você acha da disciplina: sugestões, elogios, problemas ou dúvidas sobre o site. Só o administrador lê.'));
- var z=el('div','sub','Em breve.');z.style.marginTop='14px';c.appendChild(z);
- document.getElementById('forum-sub').textContent='O fórum de dúvidas abre em breve.';
- var q=document.getElementById('qs');q.textContent='';var e=emptyChart('Em breve','Login com Google e perguntas da turma aparecem aqui.');e.style.marginTop='16px';q.appendChild(e)}
+ document.getElementById('forum-sub').textContent='Carregando o fórum…'}
+var SITE_OK;window.SITE_PRONTO=new Promise(function(r){SITE_OK=r});
 var io=null;
 function observe(){if(window.scan)window.scan();var rv=document.querySelectorAll('.rv:not(.in)');
  if('IntersectionObserver' in window){if(!io)io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.12,rootMargin:'0px 0px -6% 0px'});rv.forEach(function(n){io.observe(n)})}
@@ -330,7 +347,132 @@ Promise.all([getJSON('config.json',null),getJSON('aulas.json',[]),getJSON('apoio
  if(c.cor_destaque)CFG.acc=c.cor_destaque;CFG.seed={MAT02207:11,MAT01356:7}[CFG.code]||5;
  AREAS=c.areas||[{n:1,prova:'P1',data_prova:null},{n:2,prova:'P2',data_prova:null}];
  L=(r[1]||[]).slice().sort(function(a,b){return a.data<b.data?-1:1});AP=r[2]||[];
- renderAll();contador(c.goatcounter)});
+ renderAll();contador(c.goatcounter);SITE_OK()});
+</script>
+<script type="module">
+// Fórum e Fale conosco (Firebase Auth + Firestore). Projeto: materiaisestudo-apoio.
+import {initializeApp} from 'https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js';
+import {getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,onAuthStateChanged,signOut} from 'https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js';
+import {getFirestore,doc,getDoc,runTransaction,serverTimestamp,collection,query,where,orderBy,limit,onSnapshot,addDoc,updateDoc,arrayUnion} from 'https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js';
+const fb=initializeApp({apiKey:'AIzaSyCKwscn2lWZKDkPh4-d0Fm8H-Rm1UvB8Zc',authDomain:'materiaisestudo-apoio.firebaseapp.com',projectId:'materiaisestudo-apoio',storageBucket:'materiaisestudo-apoio.firebasestorage.app',messagingSenderId:'812800791730',appId:'1:812800791730:web:a125ca45ca11c899d2e5ab'});
+const auth=getAuth(fb),db=getFirestore(fb);
+const TERMOS_VERSAO=1;
+const GLOGO='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="18" height="18" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
+await window.SITE_PRONTO;
+const DISC=CFG.code;
+let user=null,perfil=null,stage='carregando',msgs=[];
+const $=id=>document.getElementById(id);
+function ident(name){let h=2166136261;for(let i=0;i<name.length;i++){h^=name.charCodeAt(i);h=Math.imul(h,16777619)}
+ const s=sv('svg',{viewBox:'0 0 5 5',width:18,height:18,'aria-hidden':'true','shape-rendering':'crispEdges'});
+ for(let r=0;r<5;r++)for(let c=0;c<3;c++){if((h>>(r*3+c))&1){s.appendChild(sv('rect',{x:c,y:r,width:1,height:1,fill:CFG.acc}));if(c<2)s.appendChild(sv('rect',{x:4-c,y:r,width:1,height:1,fill:CFG.acc}))}}
+ const d=el('div','av');d.appendChild(s);return d}
+function p2(n){return(n<10?'0':'')+n}
+function when(ts){if(!ts||!ts.toDate)return 'agora';const d=ts.toDate();return p2(d.getDate())+'/'+p2(d.getMonth()+1)+'/'+d.getFullYear()+' às '+p2(d.getHours())+':'+p2(d.getMinutes())}
+function btn(cls,txt,fn){const b=el('button',cls,txt);b.type='button';b.onclick=fn;return b}
+function termos(ev){if(ev)ev.preventDefault();$('tm').showModal()}
+function falha(e,box,txt){console.error(e);box.textContent=txt||'Não foi possível concluir. Tente de novo em instantes.'}
+
+async function entrar(){const pr=new GoogleAuthProvider();pr.setCustomParameters({prompt:'select_account'});
+ try{await signInWithPopup(auth,pr)}catch(e){if(e&&(e.code==='auth/popup-blocked'||e.code==='auth/operation-not-supported-in-this-environment'))await signInWithRedirect(auth,pr);else if(e&&e.code!=='auth/popup-closed-by-user'&&e.code!=='auth/cancelled-popup-request')alert('Não foi possível entrar com o Google. Tente de novo.')}}
+
+function drawAuth(){const a=$('auth');a.textContent='';
+ $('forum-sub').textContent=stage==='in'?'Pergunte e responda. Seja respeitoso.':'Qualquer pessoa pode ler. Para perguntar ou responder, faça login.';
+ if(stage==='carregando'){a.appendChild(el('div','sub','Carregando…'))}
+ else if(stage==='out'){const g=btn('gbtn','',entrar);g.insertAdjacentHTML('afterbegin',GLOGO);g.appendChild(el('span','','Entrar com o Google'));a.appendChild(g);
+  const tp=el('div','terms');tp.appendChild(btn('','Termos de uso',termos));a.appendChild(tp)}
+ else if(stage==='nick'){
+  a.appendChild(el('div','sub','Login com Google concluído. Falta criar o seu nome de usuário.'));
+  const l=el('label','','Crie um nome de usuário');l.setAttribute('for','nick');a.appendChild(l);
+  const i=el('input');i.type='text';i.id='nick';i.maxLength=20;i.placeholder='Ex.: ana_s';i.autocomplete='off';a.appendChild(i);
+  const cw=el('label','chk');cw.style.cssText='display:flex;gap:10px;align-items:flex-start;margin-top:14px;font-size:14px;color:var(--text);cursor:pointer';
+  const cb=el('input');cb.type='checkbox';cb.id='aceito';cb.style.cssText='width:18px;height:18px;margin-top:2px;flex:none';cw.appendChild(cb);
+  const ct=el('span','','Li e aceito os ');const tl=btn('','termos de uso',termos);tl.style.cssText='font:inherit;color:var(--text);background:none;border:0;padding:0;text-decoration:underline;cursor:pointer';ct.appendChild(tl);cw.appendChild(ct);a.appendChild(cw);
+  const e=el('div','err');e.setAttribute('role','alert');a.appendChild(e);
+  const row=el('div');row.style.cssText='display:flex;gap:8px;margin-top:14px';
+  let ocupado=false;
+  async function go(){if(ocupado)return;const v=i.value.trim().replace(/\s+/g,' ');
+   if(!cb.checked){e.textContent='Para participar, aceite os termos de uso.';return}
+   if(v.length<2||v.length>20){e.textContent='Use de 2 a 20 caracteres.';return}
+   if(!/^[\p{L}\p{N} ._-]+$/u.test(v)){e.textContent='Use só letras, números, espaço, ponto, hífen ou sublinhado.';return}
+   const min=v.toLowerCase();ocupado=true;ok.disabled=true;
+   const dados={nome:v,nomeMin:min,email:user.email,disciplinas:[DISC],criadoEm:serverTimestamp(),termos:{versao:TERMOS_VERSAO,em:serverTimestamp()},bloqueado:false};
+   try{await runTransaction(db,async tx=>{const nr=doc(db,'nomes',min);const s=await tx.get(nr);if(s.exists())throw new Error('nome-usado');
+     tx.set(nr,{uid:user.uid});tx.set(doc(db,'usuarios',user.uid),dados)});
+    perfil=dados;stage='in';drawAll()}
+   catch(x){ocupado=false;ok.disabled=false;if(x&&x.message==='nome-usado')e.textContent='Esse nome de usuário já está em uso. Escolha outro.';else falha(x,e)}}
+  const ok=btn('btn pri','Confirmar',go);row.appendChild(ok);row.appendChild(btn('btn','Cancelar',()=>signOut(auth)));a.appendChild(row);
+  i.onkeydown=ev=>{if(ev.key==='Enter')go()};i.oninput=()=>{e.textContent=''};cb.onchange=()=>{e.textContent=''};i.focus({preventScroll:true})}
+ else{const m=el('div','me');const l2=el('span');l2.style.cssText='display:flex;align-items:center;gap:10px';l2.appendChild(ident(perfil.nome));l2.appendChild(el('span','','Você participa como '+perfil.nome));m.appendChild(l2);
+  m.appendChild(btn('btn sm','Sair',()=>signOut(auth)));a.appendChild(m);
+  if(stage==='bloq'){const b=el('div','err','Sua conta está bloqueada para perguntar e responder. Você continua podendo ler o fórum.');b.style.marginTop='10px';a.appendChild(b)}}
+ drawNew()}
+
+function drawNew(){const n=$('newq');n.textContent='';if(stage!=='in')return;
+ const l=el('label','','Nova dúvida');l.setAttribute('for','qt');n.appendChild(l);
+ const t=el('textarea');t.id='qt';t.maxLength=2000;t.placeholder='Escreva sua dúvida';n.appendChild(t);
+ const e=el('div','err');e.setAttribute('role','alert');n.appendChild(e);
+ const b=btn('btn pri','Publicar dúvida',async()=>{const v=t.value.trim();if(v.length<5){e.textContent='Escreva pelo menos 5 caracteres.';return}
+  b.disabled=true;try{await addDoc(collection(db,'mensagens'),{disc:DISC,autorUid:user.uid,autorNome:perfil.nome,texto:v,pai:null,criadoEm:serverTimestamp(),removida:false});t.value='';e.textContent=''}catch(x){falha(x,e)}b.disabled=false});
+ t.oninput=()=>{e.textContent=''};n.appendChild(b)}
+
+function denunciar(c,m){const box=el('div');box.style.marginTop='10px';
+ const ta=el('textarea');ta.maxLength=300;ta.placeholder='Motivo da denúncia (só o administrador vê)';ta.setAttribute('aria-label','Motivo da denúncia');box.appendChild(ta);
+ const e=el('div','err');e.setAttribute('role','alert');box.appendChild(e);
+ const row=el('div');row.style.cssText='display:flex;gap:8px';
+ const s=btn('btn pri sm','Enviar denúncia',async()=>{const v=ta.value.trim();if(v.length<3){e.textContent='Diga o motivo em poucas palavras.';return}
+  s.disabled=true;try{await addDoc(collection(db,'denuncias'),{msg:m.id,disc:DISC,porUid:user.uid,porNome:perfil.nome,motivo:v,criadoEm:serverTimestamp(),resolvida:false});box.textContent='';box.appendChild(el('div','sub','Denúncia enviada ao administrador. Obrigado.'))}catch(x){s.disabled=false;falha(x,e)}});
+ row.appendChild(s);row.appendChild(btn('btn sm','Cancelar',()=>box.remove()));box.appendChild(row);c.appendChild(box);ta.focus()}
+
+function acoes(c,m,podeResponder){if(stage!=='in'||m.removida)return;const row=el('div');row.style.cssText='display:flex;gap:8px;margin-top:10px;flex-wrap:wrap';let tem=false;
+ if(podeResponder){tem=true;const rb=btn('btn sm','Responder',()=>{row.style.display='none';const ta=el('textarea');ta.maxLength=2000;ta.setAttribute('aria-label','Sua resposta');ta.style.marginTop='10px';
+   const e=el('div','err');e.setAttribute('role','alert');
+   const sb=btn('btn pri sm','Enviar resposta',async()=>{const v=ta.value.trim();if(v.length<2){e.textContent='Escreva sua resposta antes de enviar.';return}
+    sb.disabled=true;try{await addDoc(collection(db,'mensagens'),{disc:DISC,autorUid:user.uid,autorNome:perfil.nome,texto:v,pai:m.id,criadoEm:serverTimestamp(),removida:false})}catch(x){sb.disabled=false;falha(x,e)}});
+   ta.oninput=()=>{e.textContent=''};c.appendChild(ta);c.appendChild(e);c.appendChild(sb);ta.focus()});row.appendChild(rb)}
+ if(m.autorUid!==user.uid){tem=true;row.appendChild(btn('btn sm','Denunciar',()=>{row.style.display='none';denunciar(c,m)}))}
+ if(tem)c.appendChild(row)}
+
+function texto(m){return m.removida?'[mensagem removida pelo administrador]':m.texto}
+function drawQs(){const box=$('qs');box.textContent='';
+ if(stage==='erro'){box.appendChild(emptyChart('Fórum indisponível','Tente recarregar a página mais tarde.'));observe();return}
+ const qs=msgs.filter(m=>!m.pai),rs={};msgs.filter(m=>m.pai).forEach(r=>{(rs[r.pai]=rs[r.pai]||[]).push(r)});
+ if(!qs.length){const e=emptyChart('Nenhuma dúvida ainda','Seja o primeiro a perguntar.');e.style.marginTop='16px';box.appendChild(e);observe();return}
+ qs.forEach(q=>{const c=el('div','q');const w=el('div','who');w.appendChild(ident(q.autorNome));w.appendChild(el('b','',q.autorNome));const tq=el('span','tag',when(q.criadoEm));tq.style.marginLeft='auto';w.appendChild(tq);c.appendChild(w);
+  const tx=el('div','',texto(q));tx.style.whiteSpace='pre-wrap';if(q.removida)tx.className='sub';c.appendChild(tx);
+  const lr=(rs[q.id]||[]).slice().reverse();
+  lr.forEach(r=>{const a=el('div','ans');a.appendChild(el('b','',r.autorNome+' respondeu'));a.appendChild(el('span','tag',' · '+when(r.criadoEm)));const t=el('div','',texto(r));t.style.whiteSpace='pre-wrap';a.appendChild(t);acoes(a,r,false);c.appendChild(a)});
+  if(!lr.length){const z=el('div','sub','Sem resposta ainda.');z.style.marginTop='6px';c.appendChild(z)}
+  acoes(c,q,!q.removida);box.appendChild(c)})}
+
+function drawContact(){const b=$('ct');b.textContent='';
+ b.appendChild(el('div','sub','Conte o que você acha da disciplina: sugestões, elogios, problemas ou dúvidas sobre o site. Só o administrador lê.'));
+ if(stage!=='in'&&stage!=='bloq'){const z=el('div','sub',stage==='nick'?'Termine o cadastro no fórum para enviar uma mensagem.':'Faça login no fórum para enviar uma mensagem.');z.style.marginTop='14px';b.appendChild(z);return}
+ const sl=el('label','','Assunto');sl.setAttribute('for','ct-s');b.appendChild(sl);
+ const se=el('select');se.id='ct-s';['Sugestão','Elogio','Problema','Outro'].forEach(o=>se.appendChild(el('option','',o)));b.appendChild(se);
+ const tl=el('label','','Sua mensagem');tl.setAttribute('for','ct-t');b.appendChild(tl);
+ const ta=el('textarea');ta.id='ct-t';ta.maxLength=3000;ta.placeholder='Escreva aqui';b.appendChild(ta);
+ const e=el('div','err');e.setAttribute('role','alert');b.appendChild(e);
+ const bt=btn('btn pri','Enviar',async()=>{const v=ta.value.trim();if(v.length<10){e.textContent='Escreva pelo menos 10 caracteres.';return}
+  bt.disabled=true;try{await addDoc(collection(db,'contato'),{disc:DISC,uid:user.uid,nome:perfil.nome,assunto:se.value,texto:v,criadoEm:serverTimestamp(),lida:false});
+   b.textContent='';const ok=el('div','me');ok.appendChild(el('span','','Mensagem enviada ao administrador. Obrigado!'));ok.appendChild(btn('btn sm','Enviar outra',drawContact));b.appendChild(ok)}
+  catch(x){bt.disabled=false;falha(x,e)}});
+ ta.oninput=()=>{e.textContent=''};b.appendChild(bt)}
+
+function drawAll(){drawAuth();drawContact();drawQs();observe()}
+
+onSnapshot(query(collection(db,'mensagens'),where('disc','==',DISC),orderBy('criadoEm','desc'),limit(400)),
+ s=>{msgs=s.docs.map(d=>Object.assign({id:d.id},d.data({serverTimestamps:'estimate'})));drawQs();observe()},
+ x=>{console.error(x);stage=stage==='carregando'?'out':stage;msgs=[];const box=$('qs');box.textContent='';box.appendChild(emptyChart('Fórum indisponível','Tente recarregar a página mais tarde.'));observe()});
+
+onAuthStateChanged(auth,async u=>{user=u;perfil=null;
+ if(!u){stage='out';drawAll();return}
+ try{const s=await getDoc(doc(db,'usuarios',u.uid));
+  if(s.exists()){perfil=s.data();stage=perfil.bloqueado?'bloq':'in';
+   if(!(perfil.disciplinas||[]).includes(DISC))updateDoc(doc(db,'usuarios',u.uid),{disciplinas:arrayUnion(DISC)}).catch(console.error)}
+  else stage='nick'}
+ catch(x){console.error(x);stage='out'}
+ drawAll()});
+drawAll();
 </script>
 </body>
 </html>
