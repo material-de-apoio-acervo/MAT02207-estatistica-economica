@@ -48,6 +48,7 @@ a{color:inherit;text-decoration:none}
 .nav div a:hover{color:var(--text)}
 @media (max-width:560px){.nav{padding:12px 16px}.nav div a{margin:0 10px}}
 .hero{position:relative;overflow:hidden;border-bottom:1px solid var(--line)}
+.aviso{display:inline-block;margin:0 0 14px;padding:6px 12px;border-radius:6px;background:var(--accent);color:#111;font-weight:600;font-size:13px;line-height:1.4}
 .hero svg.bg{position:absolute;left:0;bottom:0;width:100%;height:210px}
 .hero .hin{position:relative;max-width:1180px;margin:0 auto;padding:36px 24px 170px}
 h1{font-size:clamp(34px,6vw,64px);line-height:1.04;letter-spacing:-.03em;font-weight:600;margin:14px 0 18px;max-width:14em}
@@ -255,7 +256,9 @@ function pdfBtns(parent,href,nome){var r=el('div');r.style.cssText='display:flex
 
 function buildHero(){
  document.title=CFG.title+' - '+CFG.code;
- var m=document.getElementById('hero-mono');m.textContent=[CFG.sem,CFG.code,CFG.hora].filter(Boolean).join(' · ');
+ var m=document.getElementById('hero-mono');var av=document.getElementById('aviso');if(av)av.remove();
+ if(CFG.aviso){av=el('div','aviso',CFG.aviso);av.id='aviso';av.setAttribute('role','note');m.parentNode.insertBefore(av,m)}
+ m.textContent=[CFG.sem,CFG.code,CFG.hora].filter(Boolean).join(' · ');
  var d=document.getElementById('datas');d.textContent='';
  AREAS.forEach(function(a){var x=el('div');x.appendChild(el('span','mono',a.prova));var b=el('b','',ddmm(a.data_prova)||'a definir');if(!a.data_prova)b.className='tbd';x.appendChild(b);d.appendChild(x)})}
 function buildApostila(){var a=document.getElementById('apx');a.textContent='';
@@ -341,7 +344,7 @@ document.getElementById('tm-x').onclick=function(){document.getElementById('tm')
  function req(){if(!raf)raf=requestAnimationFrame(upd)}
  addEventListener('scroll',req,{passive:true});addEventListener('resize',req)})();
 Promise.all([getJSON('config.json',null),getJSON('aulas.json',[]),getJSON('apoio.json',[])]).then(function(r){
- var c=r[0]||{};CFG.code=c.codigo||'';CFG.title=c.nome||'';CFG.sem=c.semestre||'';CFG.hora=c.horario_curto||'';
+ var c=r[0]||{};CFG.code=c.codigo||'';CFG.title=c.nome||'';CFG.sem=c.semestre||'';CFG.hora=c.horario_curto||'';CFG.aviso=c.aviso||'';
  if(c.cor_destaque)CFG.acc=c.cor_destaque;CFG.seed={MAT02207:11,MAT01356:7}[CFG.code]||5;
  AREAS=c.areas||[{n:1,prova:'P1',data_prova:null},{n:2,prova:'P2',data_prova:null}];
  L=(r[1]||[]).slice().sort(function(a,b){return a.data<b.data?-1:1});AP=r[2]||[];

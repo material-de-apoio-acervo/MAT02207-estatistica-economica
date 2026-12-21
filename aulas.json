@@ -1,1 +1,18 @@
-[]
+[
+ {
+  "d": "08/03",
+  "data": "2027-03-08",
+  "a": 1,
+  "titulo": "Números-índice",
+  "arquivo": "aulas/2027-03-08.pdf",
+  "thumb": "thumbs/2027-03-08.png"
+ },
+ {
+  "d": "10/03",
+  "data": "2027-03-10",
+  "a": 1,
+  "titulo": "Regressão linear simples",
+  "arquivo": "aulas/2027-03-10.pdf",
+  "thumb": "thumbs/2027-03-10.png"
+ }
+]
