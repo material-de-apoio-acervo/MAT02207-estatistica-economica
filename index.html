@@ -232,6 +232,10 @@ a.btn{display:inline-block;text-align:center}
   <button class="btn pri" id="tm-x" type="button">Fechar</button>
 </dialog>
 <script>
+// Sempre abrir no topo (para ver a animação): sem restaurar rolagem nem pular para #seção.
+if('scrollRestoration' in history)history.scrollRestoration='manual';
+if(location.hash)history.replaceState(null,'',location.pathname+location.search);
+window.scrollTo(0,0);addEventListener('pageshow',function(e){if(e.persisted)window.scrollTo(0,0)});
 var CFG={code:'',title:'',sem:'',acc:getComputedStyle(document.documentElement).getPropertyValue('--accent').trim(),seed:5};
 var L=[],AP=[],AREAS=[];
 var NS='http://www.w3.org/2000/svg';
